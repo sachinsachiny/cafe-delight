@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Payment - Cafe Delight</title>
+
+<style>
+  body {
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    background-color: #fff8f0;
+    color: #4b2e05;
+    max-width: 800px;
+    margin: 40px auto;
+    padding: 0 20px;
+  }
+  h1, h2 {
+    color: #a65d03;
+    text-align: center;
+  }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 20px 0 30px;
+  }
+  th, td {
+    border: 1px solid #a65d03;
+    padding: 10px;
+    text-align: left;
+  }
+  th {
+    background-color: #f3d8a3;
+  }
+  #total-row td {
+    font-weight: 700;
+    font-size: 1.2em;
+  }
+  .payment-options {
+    margin-bottom: 30px;
+  }
+  .payment-option {
+    margin: 10px 0;
+    font-size: 1.1em;
+  }
+  .btn {
+    background-color: #a65d03;
+    color: white;
+    border: none;
+    padding: 12px 24px;
+    font-size: 1.1em;
+    border-radius: 6px;
+    cursor: pointer;
+    margin-top: 10px;
+    display: block;
+    width: 100%;
+    max-width: 250px;
+    text-align: center;
+  }
+  .btn:hover {
+    background-color: #d88614;
+  }
+  .info-text {
+    text-align: center;
+    margin-top: 20px;
+    font-size: 0.95em;
+    color: #555;
+  }
+  /* QR Code Image */
+  #payment-qr {
+    display: block;
+    margin: 25px auto 15px;
+    max-width: 100px;
+    height: auto;
+    border: 2px solid #a65d03;
+    border-radius: 12px;
+  }
+</style>
+
+</head>
+<body>
+
+<h1>Cafe Delight</h1>
+<h2>Your Order Summary</h2>
+
+<table id="order-table" aria-label="Order details">
+  <thead>
+    <tr>
+      <th>Items</th>
+      <th>Quantity</th>
+      <th>Price (₹)</th>
+      <th>Subtotal (₹)</th>
+    </tr>
+  </thead>
+  <tbody id="order-items">
+    <!-- Dynamically filled -->
+  </tbody>
+  <tfoot>
+    <tr id="total-row">
+<td colspan="3" style="text-align:right; position:relative;">
+  <span style="position:center; left:4px; color:#ff9900cd; font-size:0.7em;">A delivery charge of ₹50 applies to all orders but spend over ₹1500 and get FREE delivery! 🚚✨</span>
+  Total
+</td>
+
+      <td id="order-total">0</td>
+    </tr>
+    
+  </tfoot>
+</table>
+
+<div class="payment-options" role="radiogroup" aria-label="Payment options">
+  <h2>Select Payment Method</h2>
+  <label class="payment-option">
+    <input type="radio" name="payment-method" value="phonepe" > PhonePe
+  </label>
+  <label class="payment-option">
+    <input type="radio" name="payment-method" value="googlepay"> GPay
+  </label>
+  <label class="payment-option">
+    <input type="radio" name="payment-method" value="cod"> Cash On Delivery
+  </label>
+</div>
+
+<button class="btn" id="pay-now-btn">Place Order</button>
+<button class="btn" id="print-bill-btn" style="background-color:#555;">Download / Print Bill</button>
+
+
+<p class="info-text">* For digital payments, scan the QR code with your PhonePe or Google Pay app after clicking Pay Now.</p>
+
+<img id="payment-qr" src="" alt="Payment QR Code" />
+<script>
+  // Retrieve cart data from localStorage
+  const cart = JSON.parse(localStorage.getItem('cart') || '[]');
+
+  // DOM Elements
+  const orderItemsEl = document.getElementById('order-items');
+  const orderTotalEl = document.getElementById('order-total');
+  const qrImgEl = document.getElementById('payment-qr');
+  const payNowBtn = document.getElementById('pay-now-btn');
+  const printBillBtn = document.getElementById('print-bill-btn');
+  const paymentMethodInputs = document.querySelectorAll('input[name="payment-method"]');
+
+  // Calculate total and render order table
+  let total = 0;
+  cart.forEach(item => {
+    const subtotal = item.price * item.qty;
+    total += subtotal;
+    
+
+    const tr = document.createElement('tr');
+    tr.innerHTML = `
+      <td>${item.name}</td>
+      <td>${item.qty}</td>
+      <td>₹${item.price.toFixed(0)}</td>
+      <td>₹${subtotal.toFixed(0)}</td>
+    `;
+    orderItemsEl.appendChild(tr);
+  });
+  orderTotalEl.textContent = `₹${Math.round(total)}`;
+
+  // === UPI QR Code Data Generator ===
+  // Replace below UPI IDs with your actual merchant UPI IDs for PhonePe & Google Pay
+
+  const UPI_IDS = {
+    phonepe: 'yourphonepeupiid@upi',
+    googlepay: 'yourgooglepayupiid@upi'
+  };
+
+  function generateUpiQrUrl(upiId, amount) {
+    // Constructs a UPI payment URI encoding the amount and payee
+    const params = new URLSearchParams({
+      pa: upiId,
+      pn: 'Cafe Delight',
+      am: amount.toFixed(2),
+      cu: 'INR',
+      tn: 'Cafe Delight order payment'
+    });
+    const upiUri = `upi://pay?${params.toString()}`;
+
+    // Using a free QR code generator API
+    // Size 250x250 px, include UPI URI as data parameter
+    return `https://api.qrserver.com/v1/create-qr-code/?size=250x250&data=${encodeURIComponent(upiUri)}`;
+  }
+
+  // Initialize QR code based on default selected payment method (PhonePe)
+  function updateQrCode() {
+    const selectedMethod = document.querySelector('input[name="payment-method"]:checked').value;
+
+    if (selectedMethod === 'cod') {
+      // Hide QR code for Cash On Delivery
+      qrImgEl.style.display = 'none';
+    } else {
+      qrImgEl.style.display = 'block';
+
+      const upiId = UPI_IDS[selectedMethod];
+      const qrUrl = generateUpiQrUrl(upiId, total);
+      qrImgEl.src = qrUrl;
+      qrImgEl.alt = `UPI QR Code for ${selectedMethod} payment`;
+    }
+  }
+
+  // Update QR code on payment method change
+  paymentMethodInputs.forEach(input => {
+    input.addEventListener('change', updateQrCode);
+  });
+
+  updateQrCode(); // Initial load
+
+  // Pay Now button
+  payNowBtn.addEventListener('click', () => {
+    const selectedMethod = document.querySelector('input[name="payment-method"]:checked').value;
+    
+    if (selectedMethod === 'cod') {
+      alert('You chose Cash on Delivery. Please keep the amount ready at delivery time.');
+    } else {
+      alert(`Please scan the displayed QR code with your ${selectedMethod === 'phonepe' ? 'PhonePe' : 'Google Pay'} app to complete payment.`);
+    }
+  });
+
+  // Print / Download Bill with QR code
+  printBillBtn.addEventListener('click', () => {
+    const selectedMethod = document.querySelector('input[name="payment-method"]:checked').value;
+    const upiId = UPI_IDS[selectedMethod] || '';
+    const shouldShowQr = selectedMethod !== 'cod';
+
+    const billWindow = window.open('', 'Print Bill', 'width=600,height=700');
+    let billHtml = `
+      <html>
+      <head>
+        <title>Bill - Cafe Delight</title>
+        <style>
+          body { font-family: Arial, sans-serif; padding: 20px; color: #4b2e05; }
+          h1, h2 { color: #a65d03; text-align: center; }
+          table { width: 100%; border-collapse: collapse; margin-top: 20px; }
+          th, td { border: 1px solid #a65d03; padding: 8px; text-align: left; }
+          th { background-color: #f3d8a3; }
+          tfoot td { font-weight: bold; font-size: 1.1em; }
+          .qr-code { display: block; margin: 30px auto; width: 250px; height: 250px; border: 2px solid #a65d03; border-radius: 12px; }
+          p { text-align: center; margin-top: 20px; font-size: 1em; }
+        </style>
+      </head>
+      <body>
+        <h1>Cafe Delight</h1>
+        <h2>Bill Summary</h2>
+        <table>
+          <thead>
+            <tr>
+              <th>Item</th><th>Quantity</th><th>Price (₹)</th><th>Subtotal (₹)</th>
+            </tr>
+          </thead>
+          <tbody>`;
+
+    cart.forEach(item => {
+      const subtotal = item.price * item.qty;
+      billHtml += `
+        <tr>
+          <td>${item.name}</td>
+          <td>${item.qty}</td>
+          <td>₹${item.price.toFixed(0)}</td>
+          <td>₹${subtotal.toFixed(0)}</td>
+        </tr>`;
+    });
+
+    billHtml += `
+          </tbody>
+          <tfoot>
+            <tr>
+              <td colspan="3" style="text-align:right;">Total</td>
+              <td>₹${Math.round(total)}</td>
+            </tr>
+          </tfoot>
+        </table>`;
+
+    if (shouldShowQr) {
+      // Include QR code for payment
+      const qrUrl = generateUpiQrUrl(upiId, total);
+      billHtml += `
+        <img src="${qrUrl}" alt="Payment QR Code" class="qr-code" />
+        <p>Please scan this QR code using your ${selectedMethod === 'phonepe' ? 'PhonePe' : 'Google Pay'} app to complete the payment.</p>`;
+    } 
+  });
+</script>
+<button onclick="window.location.href='index.html'" 
+        style="display: block; margin: 20px auto 0 auto; padding:10px 20px; background-color:#a65d03; color:#fff; border:none; border-radius:5px; cursor:pointer; font-weight:600;">
+  Home
+</button>
+</body>
+</html>

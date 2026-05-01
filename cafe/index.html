@@ -1,0 +1,694 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Cafe Delight</title>
+  <style>
+    .modal {
+  display: none; /* Hidden by default */
+  position: fixed;
+  z-index: 5000;
+  left: 0;
+  top: 0;
+  width: 100%;
+  height: 100%;
+  overflow: auto;
+  background-color: rgba(0,0,0,0.5);
+}
+
+.modal-content {
+  background-color: #fefefe;
+  margin: 10% auto;
+  padding: 20px;
+  border-radius: 8px;
+  width: 320px;
+  box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+  color: #4b2e05;
+}
+
+.modal-content input[type="text"],
+.modal-content input[type="email"],
+.modal-content input[type="password"],
+.modal-content input[type="tel"] {
+  width: 100%;
+  padding: 8px;
+  margin-top: 4px;
+  border: 1px solid #a65d03;
+  border-radius: 4px;
+  box-sizing: border-box;
+  font-size: 1em;
+}
+
+.modal-content button {
+  background-color: #a65d03;
+  color: #fff;
+  padding: 10px;
+  width: 100%;
+  border: none;
+  border-radius: 5px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.modal-content button:hover {
+  background-color: #d88614;
+}
+
+    body {
+      margin: 0;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background-color: #fff8f0;
+      color: #4b2e05;
+    }
+    header {
+      background-color: #a65d03;
+      padding: 15px 20px;
+      position: fixed;
+      width: 100%;
+      top: 0;
+      z-index: 1000;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.25);
+    }
+    nav {
+      max-width: 1200px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    nav .logo {
+      font-weight: 700;
+      font-size: 1.5em;
+      color: #fff;
+      text-shadow: 1px 1px 3px rgba(0,0,0,0.3);
+      user-select: none;
+    }
+    nav ul {
+      list-style: none;
+      display: flex;
+      margin: 0;
+      padding: 0;
+    }
+    nav ul li {
+      margin-left: 25px;
+    }
+    nav ul li a {
+      color: #fff;
+      text-decoration: none;
+      font-weight: 600;
+      transition: color 0.3s ease;
+    }
+    nav ul li a:hover {
+      color: #ffd480;
+    }
+    main {
+      max-width: 1200px;
+      margin: 100px auto 40px; /* Add top margin to compensate for fixed nav */
+      padding: 0 20px;
+    }
+    h1 {
+      text-align: center;
+      margin-bottom: 10px;
+      font-size: 2.8em;
+    }
+    h2 {
+      margin-top: 50px;
+      margin-bottom: 20px;
+      border-bottom: 3px solid #a65d03;
+      display: inline-block;
+      padding-bottom: 5px;
+      color: #854900;
+    }
+
+    /* Gallery styles */
+    .gallery {
+      display: grid;
+      grid-template-columns: repeat(auto-fill,minmax(220px,1fr));
+      gap: 20px;
+    }
+    .menu-item {
+      background: #fff3e6;
+      border-radius: 8px;
+      box-shadow: 0 2px 8px rgb(166 93 3 / 0.15);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+    .menu-item img {
+      width: 100%;
+      height: 160px;
+      object-fit: cover;
+    }
+    .menu-content {
+      padding: 15px;
+      flex-grow: 1;
+      display: flex;
+      flex-direction: column;
+    }
+    .menu-content h3 {
+      margin: 0 0 8px 0;
+      font-size: 1.25em;
+      color: #a65d03;
+    }
+    .menu-content p {
+      flex-grow: 1;
+      margin-bottom: 10px;
+      font-size: 0.9em;
+      color: #5a3c01;
+    }
+    .price-cart {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .price {
+      font-weight: 700;
+      font-size: 1.1em;
+      color: #854900;
+    }
+    button.add-to-cart {
+      padding: 6px 12px;
+      background-color: #a65d03;
+      border: none;
+      color: #fff;
+      font-weight: 600;
+      border-radius: 4px;
+      cursor: pointer;
+      transition: background-color 0.3s ease;
+    }
+    button.add-to-cart:hover {
+      background-color: #d88614;
+    }
+
+    /* Cart Section */
+    #cart {
+      margin-top: 50px;
+      background-color: #fff3e6;
+      padding: 20px;
+      border-radius: 8px;
+      box-shadow: 0 0 12px rgba(166,93,3,0.4);
+      max-width: 600px;
+      margin-left: auto;
+      margin-right: auto;
+    }
+    #cart h2 {
+      margin-top: 0;
+      margin-bottom: 15px;
+      text-align: center;
+      color: #a65d03;
+    }
+    #cart-items {
+      list-style: none;
+      padding: 0;
+      max-height: 300px;
+      overflow-y: auto;
+      margin-bottom: 15px;
+    }
+    #cart-items li {
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 10px;
+      border-bottom: 1px solid #d88614;
+      padding-bottom: 5px;
+    }
+    #cart-items li button.remove-item {
+      background-color: transparent;
+      border: none;
+      color: #a65d03;
+      font-weight: bold;
+      cursor: pointer;
+    }
+    #cart-total {
+      font-weight: 700;
+      font-size: 1.2em;
+      text-align: right;
+      margin-bottom: 20px;
+      color: #854900;
+    }
+    #checkout-btn {
+      display: block;
+      width: 100%;
+      background-color: #a65d03;
+      border: none;
+      color: white;
+      cursor: pointer;
+      border-radius: 5px;
+      font-size: 1.1em;
+      padding: 12px 0;
+      font-weight: 700;
+      transition: background-color 0.3s ease;
+    }
+    #checkout-btn:hover {
+      background-color: #d88614;
+    }
+
+    /* Footer */
+    footer {
+      text-align: center;
+      padding: 15px 10px;
+      background-color: #a65d03;
+      color: white;
+      font-weight: 600;
+      margin-top: 70px;
+    }
+    #snackbar {
+  visibility: hidden;
+  min-width: 280px;
+  background-color: #a65d03;
+  color: #fff;
+  text-align: left;
+  border-radius: 6px;
+  padding: 16px 22px;
+  position: fixed;
+  left: 50%;
+  bottom: 32px;
+  transform: translateX(-50%);
+  z-index: 2000;
+  font-size: 1.05em;
+  box-shadow: 0 4px 12px rgba(60,30,6,0.17);
+  opacity: 0;
+  transition: opacity 0.4s, visibility 0.4s, bottom 0.4s;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+#snackbar.show {
+  visibility: visible;
+  bottom: 48px;
+  opacity: 1;
+}
+#snackbar img {
+  width: 40px;
+  height: 40px;
+  object-fit: cover;
+  border-radius: 3px;
+  box-shadow: 0 2px 6px rgba(0,0,0,0.07);
+}
+
+
+    /* Responsive nav menu for small screens (Optional) */
+    @media (max-width: 600px) {
+      nav ul {
+        flex-direction: column;
+        background-color: #a65d03;
+        position: fixed;
+        right: 0;
+        top: 55px;
+        width: 150px;
+        display: none;
+        border-radius: 0 0 0 10px;
+      }
+      nav ul.active {
+        display: flex;
+      }
+      nav ul li {
+        margin: 10px 0;
+        text-align: center;
+      }
+      
+      nav .menu-toggle {
+        display: block;
+        cursor: pointer;
+        font-size: 1.5em;
+        color: white;
+        user-select: none;
+      }
+    }
+  </style>
+  
+</head>
+<body>
+  <div id="registration-modal" class="modal">
+  <div class="modal-content">
+    <h2>Register</h2>
+    <form id="registration-form">
+      <label for="username">Name:</label><br />
+      <input type="text" id="username" name="username" required /><br /><br />
+
+      <label for="email">Email:</label><br />
+      <input type="email" id="email" name="email" required /><br /><br />
+
+      <label for="password">Password:</label><br />
+      <input type="password" id="password" name="password" required minlength="6" /><br /><br />
+
+      <label for="phone">Phone Number:</label><br />
+      <input type="tel" id="phone" name="phone" required pattern="[0-9]{10}" title="Enter a 10-digit phone number" /><br /><br />
+
+      <button type="submit">Register</button>
+    </form>
+  </div>
+</div>
+
+  <header>
+    <nav>
+      <div class="logo">Cafe Delight</div>
+      <div class="menu-toggle" onclick="toggleMenu()">&#9776;</div>
+      <ul id="nav-menu">
+        <li><a href="home.html">Home</a></li>
+        <li><a href="about.html">About Us</a></li>
+        <li><a href="contact.html">Contact Us</a></li>
+        <li><a href="profile.html">Profile</a></li>
+
+      </ul>
+    </nav>
+  </header>
+
+  <main>
+    <section id="home-section">
+      <h1>Welcome to Cafe Delight</h1>
+      <p style="text-align:center; max-width:700px; margin:0 auto 40px;">You can't buy happiness, but you can buy a well-brewed cup, and that's pretty close.</p>
+
+      <h2>Our Menu</h2>
+      <div class="gallery" id="menu-gallery">
+        <!-- Menu items will be dynamically inserted here -->
+      </div>
+    </section>
+
+    <section id="cart">
+      <h2>Your Order</h2>
+      <ul id="cart-items">
+        <li>No items in cart.</li>
+      </ul>
+      
+      <div id="cart-total">Total: ₹0.00</div>
+      <button id="checkout-btn" onclick="checkout()">Proceed to Payment</button>
+    </section>
+
+    <section id="about-section" style="margin-top: 60px;">
+      <h2>About Us</h2>
+      <p>At Cafe Delight, we believe in crafting an unforgettable coffee experience where every sip tells a story. With our cozy ambiance, warm hospitality, and carefully curated menu, we aim to create a welcoming space for relaxation and connection. Our mission is to serve high-quality food and beverages made with love and the finest ingredients, bringing comfort, joy, and a little indulgence to your everyday moments.</p>
+      <p>Whether you're starting your morning with a rich espresso, catching up with friends over pastries, or simply taking a break from a busy day, Cafe Delight is your perfect escape. We take pride in creating a space where everyone feels at home, inspired by the love of good coffee and great company. Every visit is more than just a meal — it’s a moment of delight worth savoring.</p>
+    </section>
+
+    <section id="contact-section" style="margin-top: 60px;">
+      <h2>Contact Us</h2>
+      <p>Address: 123 DVG Street, Coffee Town, Davanagere City in Karnataka</p>
+      <p>Phone: +91 9754639809</p>
+      <p>Email: contact@cafedelight.com</p>
+    </section>
+  </main>
+  <footer style="background: #29293e; color: #fff; padding: 40px 0 10px 0; font-size: 0.98em;">
+  <div class="footer-container" style="max-width: 1200px; margin: 0 auto; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 40px 25px;">
+
+    <!-- Column 1: Menu -->
+    <div class="footer-col">
+      <h4 style="margin-bottom: 16px; color: #ffd480;">Menu</h4>
+      <ul style="list-style: none; padding: 0;">
+        <li><a href="#menu-item-1" style="color: #fff; text-decoration: none;">Cappuccino</a></li>
+<li><a href="#menu-item-2" style="color: #fff; text-decoration: none;">Pizza</a></li>
+<li><a href="#menu-item-3" style="color: #fff; text-decoration: none;">French Fries</a></li>
+<li><a href="#menu-item-4" style="color: #fff; text-decoration: none;">Sandwich</a></li>
+<li><a href="#menu-item-5" style="color: #fff; text-decoration: none;">Burger</a></li>
+<li><a href="#menu-item-6" style="color: #fff; text-decoration: none;">Cold Coffee</a></li>
+<li><a href="#menu-item-7" style="color: #fff; text-decoration: none;">Ice Cream</a></li>
+      </ul>
+    </div>
+
+    <!-- Column 2: Company -->
+    <div class="footer-col">
+      <h4 style="margin-bottom: 16px; color: #ffd480;">Company</h4>
+      <ul style="list-style: none; padding: 0;">
+        <li><a href="about.html" style="color: #fff; text-decoration: none;">About Us</a></li>
+        <li><a href="contact.html" style="color: #fff; text-decoration: none;">Contact Us</a></li>
+        
+      </ul>
+    </div>
+
+    <!-- Column 3: Quick Links -->
+    <div class="footer-col">
+      <h4 style="margin-bottom: 16px; color: #ffd480;">Quick Links</h4>
+      <ul style="list-style: none; padding: 0;">
+        <li><a href="#" style="color: #fff; text-decoration: none;">Order Online</a></li>
+        <li><a href="#" style="color: #fff; text-decoration: none;">Gift Cards</a></li>
+        <li><a href="#" style="color: #fff; text-decoration: none;">Special Offers</a></li>
+        <li><a href="#" style="color: #fff; text-decoration: none;">FAQ</a></li>
+      </ul>
+    </div>
+
+    <!-- Column 4: Legal -->
+    <div class="footer-col">
+      <h4 style="margin-bottom: 16px; color: #ffd480;">Legal</h4>
+      <ul style="list-style: none; padding: 0;">
+        <li><a href="#" style="color: #fff; text-decoration: none;">Disclaimer</a></li>
+        <li><a href="#" style="color: #fff; text-decoration: none;">Terms & Conditions</a></li>
+        <li><a href="#" style="color: #fff; text-decoration: none;">Privacy Policy</a></li>
+      </ul>
+    </div>
+
+    <!-- Column 5: Social Media -->
+    <div class="footer-col">
+      <h4 style="margin-bottom: 16px; color: #ffd480;">Connect With Us</h4>
+      <div style="display: flex; gap: 14px; margin-bottom: 10px;">
+        <!-- Use svg icons for crisp look -->
+        <a href="#" title="Facebook" target="_blank" style="color: #fff;"><svg width="23" height="23" fill="currentColor" viewBox="0 0 24 24"><path d="M17.525 9H15V7.325c0-.6.05-1.025 1.025-1.025H17.5V3h-2.975C12.375 3 11 4.275 11 6.7V9H9V12h2v8h3v-8h2.1l.425-3z"/></svg></a>
+        <a href="#" title="Twitter" target="_blank" style="color: #fff;"><svg width="23" height="23" fill="currentColor" viewBox="0 0 24 24"><path d="M22.46 6c-.77.35-1.6.59-2.47.7.89-.53 1.57-1.37 1.88-2.39-.83.5-1.74.87-2.71 1.07A4.13 4.13 0 0016.04 4c-2.34 0-4.23 1.93-4.23 4.31 0 .34.03.67.08.99C7.12 9.07 4.12 7.57 2.13 5.14c-.37.64-.58 1.4-.58 2.19 0 1.51.73 2.85 1.83 3.63a4.01 4.01 0 01-1.92-.54v.05c0 2.11 1.44 3.86 3.36 4.26-.36.1-.75.16-1.15.16-.28 0-.54-.03-.8-.08.55 1.84 2.13 3.18 4 3.22A8.33 8.33 0 012 19c3.14 1.98 6.88 3.14 11.06 2.32 3.07-.56 5.67-1.65 7.74-3.13C19.4 20.74 15.43 22 11.05 22c-.74 0-1.44-.04-2.13-.11 3.95 2.55 8.68 4.03 13.77 3.65 3.29-.23 6.23-1.09 8.09-2.14 3.31-1.83 5.56-3.4 5.56-5.64a10.38 10.38 0 001.16-2.74z"/></svg></a>
+        <a href="#" title="Instagram" target="_blank" style="color: #fff;"><svg width="23" height="23" fill="currentColor" viewBox="0 0 24 24"><path d="M7.5,2A5.5,5.5,0,0,0,2,7.5v9A5.5,5.5,0,0,0,7.5,22h9A5.5,5.5,0,0,0,22,16.5v-9A5.5,5.5,0,0,0,16.5,2ZM20,16.5A3.5,3.5,0,0,1,16.5,20h-9A3.5,3.5,0,0,1,4,16.5v-9A3.5,3.5,0,0,1,7.5,4h9A3.5,3.5,0,0,1,20,7.5ZM12,7.7A4.3,4.3,0,1,0,16.3,12,4.29,4.29,0,0,0,12,7.7Zm0,7.1A2.8,2.8,0,1,1,14.8,12,2.79,2.79,0,0,1,12,14.8Zm4.6-8.71a1.11,1.11,0,1,1-1.11,1.11A1.1,1.1,0,0,1,16.6,6.09Z"/></svg></a>
+      </div>
+      <p style="color: #ddd; font-size: 0.95em; margin: 0;">Follow us for updates and offers!</p>
+    </div>
+
+  </div>
+</footer>
+  <footer>
+    &copy; 2025 Cafe Delight. All rights reserved.
+  </footer>
+<script>
+  // Responsive nav toggle for small screens
+  function toggleMenu() {
+    const menu = document.getElementById('nav-menu');
+    menu.classList.toggle('active');
+  }
+
+  // Sample menu items data
+  const menuItems = [
+    {
+      id: 1,
+      name: 'Cappuccino',
+      description: 'Rich espresso with steamed milk foam.',
+      price: 280,
+      image: 'https://images.unsplash.com/photo-1509042239860-f550ce710b93?auto=format&fit=crop&w=400&q=60'
+    },
+    {
+      id: 2,
+      name: 'Pizza',
+      description: 'Delicious cheesy pizza with fresh toppings.',
+      price: 200,
+      image: 'https://images.jdmagicbox.com/v2/comp/bangalore/a3/080pxx80.xx80.200218070744.k1a3/catalogue/pizzarea-venkateshwara-layout-bangalore-pizza-outlets-1tkezj9e5x.jpg'
+    },
+    {
+      id: 3,
+      name: 'French Fries',
+      description: 'Crispy golden french fries, perfect as a snack.',
+      price: 150,
+      image: 'https://sausagemaker.com/wp-content/uploads/Homemade-French-Fries_8.jpg'
+    },
+    {
+      id: 4,
+      name: 'Sandwich',
+      description: 'Freshly made sandwich with veggies and cheese.',
+      price: 180,
+      image: 'https://www.tasteofhome.com/wp-content/uploads/2025/04/Turkey-Club-Sandwich_FT25_278726_EC_0408_5.jpg?fit=700,1024'
+    },
+    {
+      id: 5,
+      name: 'Burger',
+      description: 'Juicy burger with fresh lettuce and tomato.',
+      price: 250,
+      image: 'https://images.unsplash.com/photo-1550547660-d9450f859349?auto=format&fit=crop&w=400&q=60'
+    },
+    {
+      id: 6,
+      name: 'Cold Coffee',
+      description: 'Chilled and refreshing cold coffee to cool you down.',
+      price: 220,
+      image: 'https://amritfood.com/wp-content/uploads/2021/11/Cold-Coffee.png'
+    },
+    {
+      id: 7,
+      name: 'Ice Cream',
+      description: 'Delicious and creamy ice cream in various flavors.',
+      price: 180,
+      image: 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTmoMj74C2e5v3q-zRoGhqf-W2gCiKsktQlKA&s'
+    },
+    {
+      id: 8,
+      name: "Delight Special",
+      description: "Our chef's special dish, a delightful treat for your taste buds.",
+      price: 350,
+      image: 'https://images.unsplash.com/photo-1504674900247-0877df9cc836?auto=format&fit=crop&w=400&q=60'
+    },
+    {
+      id: 9,
+      name: 'Filter Coffee',
+      description: 'Freshly brewed traditional filter coffee.',
+      price: 112,
+      image: 'https://img.onmanorama.com/content/dam/mm/en/food/features/images/2024/3/9/filter-coffee-1.jpg?w=1120&h=583'
+    },
+    {
+      id: 10,
+      name: 'Special italian pasta',
+      description: 'Moist delicious pasta with special toppings.',
+      price: 280,
+      image: 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRRovs-UolqwaFBbVw6D0LIpi11GzoLjC4BSA&s'
+    }
+  ];
+
+  // Cart Data
+  let cart = [];
+
+  // Initialize menu gallery
+  function loadMenu() {
+    const gallery = document.getElementById('menu-gallery');
+    gallery.innerHTML = ''; // Clear existing items
+    menuItems.forEach(item => {
+      const div = document.createElement('div');
+      div.className = 'menu-item';
+      div.id = 'menu-item-' + item.id;  // Unique id for linking
+      div.innerHTML = `
+        <img src="${item.image}" alt="${item.name}">
+        <div class="menu-content">
+          <h3>${item.name}</h3>
+          <p>${item.description}</p>
+          <div class="price-cart">
+            <span class="price">${item.price.toFixed(2)}</span>
+            <button class="add-to-cart" onclick="addToCart(${item.id})">Add to Cart</button>
+          </div>
+        </div>
+      `;
+      gallery.appendChild(div);
+    });
+  }
+
+  function showSnackbar(item) {
+    const snackbar = document.getElementById('snackbar');
+    snackbar.innerHTML = `
+      <img src="${item.image}" alt="${item.name}" />
+      <span>${item.name} added to cart!</span>
+    `;
+    snackbar.classList.add('show');
+    setTimeout(() => {
+      snackbar.classList.remove('show');
+    }, 2200);
+  }
+
+  // Add item to cart
+  function addToCart(id) {
+    const item = menuItems.find(i => i.id === id);
+    if (!item) return;
+
+    let cartItem = cart.find(ci => ci.id === id);
+    if (cartItem) {
+      cartItem.qty += 1;
+    } else {
+      cart.push({ ...item, qty: 1 });
+    }
+    updateCartUI();
+    showSnackbar(item);
+  }
+
+  // Remove item from cart
+  function removeFromCart(id) {
+    cart = cart.filter(ci => ci.id !== id);
+    updateCartUI();
+  }
+
+  // Update cart UI
+  function updateCartUI() {
+    const cartItemsEl = document.getElementById('cart-items');
+    const cartTotalEl = document.getElementById('cart-total');
+
+    if (cart.length === 0) {
+      cartItemsEl.innerHTML = '<li>No items in cart.</li>';
+      cartTotalEl.textContent = 'Total: ₹0';
+      return;
+    }
+
+    cartItemsEl.innerHTML = '';
+    let total = 0;
+
+    cart.forEach(item => {
+      const itemTotal = item.price * item.qty;
+      const li = document.createElement('li');
+      li.innerHTML = `
+        <span>${item.name} x ${item.qty}</span>
+        <span>₹${itemTotal} 
+          <button class="remove-item" onclick="removeFromCart(${item.id})" title="Remove item">&times;</button>
+        </span>
+      `;
+      cartItemsEl.appendChild(li);
+      total += itemTotal;
+    });
+
+    cartTotalEl.textContent = `Total: ₹${Math.round(total)}`;
+  }
+
+  // Checkout function
+  function checkout() {
+    if (cart.length === 0) {
+      alert('Your cart is empty. Add items to proceed.');
+      return;
+    }
+    localStorage.setItem('cart', JSON.stringify(cart));
+    window.location.href = 'payment.html';
+  }
+
+  // All code inside single window.onload
+  window.onload = () => {
+    loadMenu();
+    updateCartUI();
+
+    document.querySelectorAll('a[href^="#menu-item-"]').forEach(link => {
+      link.addEventListener('click', e => {
+        e.preventDefault();
+        const targetId = link.getAttribute('href').substring(1);
+        document.querySelectorAll('.menu-item').forEach(div => {
+          div.style.display = 'none';
+        });
+        const target = document.getElementById(targetId);
+        if (target) {
+          target.style.display = 'flex';
+        }
+      });
+    });
+
+    // Registration popup logic start
+    const modal = document.getElementById('registration-modal');
+    const form = document.getElementById('registration-form');
+
+    if (localStorage.getItem('registeredUser')) {
+      // User is registered, hide modal
+      modal.style.display = 'none';
+    } else {
+      // Show registration modal for new users
+      modal.style.display = 'block';
+
+      form.addEventListener('submit', (e) => {
+        e.preventDefault();
+
+        const phoneVal = form.phone.value.trim();
+        if (!/^\d{10}$/.test(phoneVal)) {
+          alert('Please enter a valid 10-digit phone number.');
+          return;
+        }
+
+        const userData = {
+          username: form.username.value.trim(),
+          email: form.email.value.trim(),
+          password: form.password.value,
+          phone: phoneVal
+        };
+
+        localStorage.setItem('registeredUser', JSON.stringify(userData));
+        modal.style.display = 'none';
+        window.location.href = 'profile.html';
+      });
+    }
+    // Registration popup logic end
+  };
+</script>
+
+  <div id="snackbar"></div>
+</body>
+</html>

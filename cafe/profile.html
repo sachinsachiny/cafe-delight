@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>User Profile - Cafe Delight</title>
+  <style>
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background-color: #fff8f0;
+      color: #4b2e05;
+      max-width: 600px;
+      margin: 40px auto;
+      padding: 20px;
+      border-radius: 8px;
+      box-shadow: 0 0 12px rgba(166,93,3,0.3);
+    }
+    h1 {
+      text-align: center;
+      color: #a65d03;
+      margin-bottom: 30px;
+    }
+    .profile-info {
+      font-size: 1.2em;
+      line-height: 1.6;
+    }
+    .profile-info dt {
+      font-weight: 700;
+      margin-top: 15px;
+    }
+    .profile-info dd {
+      margin-left: 0;
+      margin-bottom: 10px;
+    }
+    .btn-container {
+      display: flex;
+      justify-content: center;
+      gap: 20px;
+      margin-top: 30px;
+    }
+    button {
+      background-color: #a65d03;
+      color: white;
+      border: none;
+      padding: 12px 20px;
+      font-weight: 700;
+      border-radius: 5px;
+      cursor: pointer;
+      max-width: 150px;
+      text-align: center;
+    }
+    button:hover {
+      background-color: #d88614;
+    }
+    .message {
+      text-align: center;
+      font-size: 1.1em;
+      color: #a65d03;
+      margin-top: 50px;
+    }
+  </style>
+</head>
+<body>
+
+  <h1>User Profile</h1>
+
+  <div id="profile-container"></div>
+
+  <script>
+    const profileContainer = document.getElementById('profile-container');
+    const userJson = localStorage.getItem('registeredUser');
+
+    if (userJson) {
+      const user = JSON.parse(userJson);
+      profileContainer.innerHTML = `
+        <dl class="profile-info">
+          <dt>Name:</dt><dd>${user.username || 'N/A'}</dd>
+          <dt>Email:</dt><dd>${user.email || 'N/A'}</dd>
+          <dt>Phone Number:</dt><dd>${user.phone || 'N/A'}</dd>
+        </dl>
+        <div class="btn-container">
+          <button id="logout-btn">Logout</button>
+          <button id="home-btn">Home</button>
+        </div>
+      `;
+
+      document.getElementById('logout-btn').addEventListener('click', () => {
+        if (confirm('Are you sure you want to logout?')) {
+          localStorage.removeItem('registeredUser');
+          window.location.href = 'index.html';  // Redirect to home after logout
+        }
+      });
+
+      document.getElementById('home-btn').addEventListener('click', () => {
+        window.location.href = 'index.html'; // Redirect to home page
+      });
+
+    } else {
+      profileContainer.innerHTML = `
+        <p class="message">No user information found. Please register first to view your profile.</p>
+        <p style="text-align:center;">
+          <a href="index.html" style="color:#a65d03; text-decoration:none; font-weight:bold;">Go to Registration / Home Page</a>
+        </p>
+      `;
+    }
+  </script>
+
+</body>
+</html>
